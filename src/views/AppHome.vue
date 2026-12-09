@@ -142,7 +142,6 @@ const handleClickClearAllLog = async () => {
             <th>#</th>
             <th>Name</th>
             <th></th>
-            <th>Time</th>
             <th>Balance</th>
             <th>Equity</th>
             <th>Profit</th>
@@ -158,7 +157,10 @@ const handleClickClearAllLog = async () => {
             </td>
             <td>{{ index + 1 }}</td>
             <td>
-              <span>{{ program.data.account_info?.name || '-' }}</span>
+              <div style="white-space: nowrap;">{{ program.data.account_info?.name || '-' }}</div>
+              <div style="white-space: nowrap; font-size: 0.8rem; opacity: 0.7;">
+                {{ program.data.refresh_time || '-' }}
+              </div>
             </td>
             <td>
               <div class="flex gap-2 items-center">
@@ -182,24 +184,9 @@ const handleClickClearAllLog = async () => {
                 </span>
               </div>
             </td>
-            <td>{{ program.data.refresh_time || '-' }}</td>
-            <td> {{
-              formatNumber(
-                program.data.account_info?.balance
-              )
-            }} {{ program.data.account_info?.currency }}</td>
-            <td> {{
-              formatNumber(
-                program.data.account_info?.equity
-              )
-            }} {{ program.data.account_info?.currency }}</td>
-            <td>
-              {{
-                formatNumber(
-                  program.data.account_info?.profit
-                )
-              }} {{ program.data.account_info?.currency }}
-            </td>
+            <td> {{ formatNumber(program.data.account_info?.balance) }} </td>
+            <td> {{ formatNumber(program.data.account_info?.equity) }} </td>
+            <td> {{ formatNumber(program.data.account_info?.profit) }} </td>
             <td>
               {{ program.data.position_list?.length || 0 }}
             </td>
@@ -219,6 +206,7 @@ const handleClickClearAllLog = async () => {
   border-radius: 12px;
   overflow: auto;
   background: color-mix(in srgb, var(--dashboard-panel) 88%, var(--dashboard-bg) 12%);
+
   tr {
     border-bottom: 1px solid var(--dashboard-line);
   }
