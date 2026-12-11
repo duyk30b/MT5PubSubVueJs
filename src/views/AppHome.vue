@@ -105,7 +105,6 @@ const handleClickClearAllLog = async () => {
 </script>
 
 <template>
-  <ModalMT5AccountSetting ref="modalMt5AccountSettingRef" />
   <section class="flex flex-wrap gap-4">
     <div class="admin-hero-title">
       <div class="admin-hero-icon">
