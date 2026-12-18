@@ -372,7 +372,7 @@ const handleClickClearError = async (program: MT5ProgramInfo) => {
 
       <div class="mt5-account-grid">
         <article class="mt5-metric-card">
-          <span>{{ program.data.account_info?.server || '-' }}</span>
+          <div class="metric-title">{{ program.data.account_info?.server || '-' }}</div>
           <div>
             <strong>{{ program.mt5_account.id || '-' }}</strong>
             <strong> - {{ program.data.account_info?.name || '-' }}</strong>
@@ -381,36 +381,45 @@ const handleClickClearError = async (program: MT5ProgramInfo) => {
         </article>
 
         <article class="mt5-metric-card">
-          <span>Balance</span>
-          <strong>
+          <div class="metric-title">Deposit</div>
+          <div class="metric-value">
             {{
               formatNumber(
-                program.data.account_info?.balance
+                program.data.account_info?.["deposit"]
               )
-            }} {{ program.data.account_info?.currency }}
-          </strong>
+            }}
+          </div>
         </article>
 
         <article class="mt5-metric-card">
-          <span>Equity</span>
-          <strong>
-            {{
-              formatNumber(
-                program.data.account_info?.equity
-              )
-            }} {{ program.data.account_info?.currency }}
-          </strong>
+          <div class="metric-title">Balance</div>
+          <div class="metric-value">
+            <span>{{ formatNumber(program.data.account_info?.balance) }}</span>
+            <span class="ml-1" :class="getProfitClass(program.data.account_info?.profit)">
+              <span v-if="program.data.account_info?.profit >= 0">+</span>
+              <span v-else>-</span>
+              {{ formatNumber(Math.abs(program.data.account_info?.profit || 0)) }}
+            </span>
+          </div>
+        </article>
+
+        <article class="mt5-metric-card">
+          <div class="metric-title">Equity</div>
+          <div class="metric-value flex gap-2">
+            <span> {{ formatNumber(program.data.account_info?.equity) }} </span>
+          </div>
         </article>
 
         <article class="mt5-metric-card" :class="getProfitClass(program.data.account_info?.profit)">
-          <span>Profit</span>
-          <strong>
+          <div class="metric-title">Profit</div>
+          <div class="metric-value"
+            :class="getProfitClass(program.data.account_info?.balance - program.data.account_info?.balance)">
             {{
               formatNumber(
-                program.data.account_info?.profit
+                program.data.account_info?.balance - program.data.account_info?.balance
               )
-            }} {{ program.data.account_info?.currency }}
-          </strong>
+            }}
+          </div>
         </article>
       </div>
 
@@ -510,6 +519,14 @@ const handleClickClearError = async (program: MT5ProgramInfo) => {
 </template>
 
 <style scoped lang="scss">
+.positive {
+  color: #2f855a;
+}
+
+.negative {
+  color: #c53030;
+}
+
 .mt5-instance-view {
   display: grid;
   gap: 16px;
@@ -682,11 +699,18 @@ const handleClickClearError = async (program: MT5ProgramInfo) => {
     display: grid;
     gap: 4px;
 
-    span {
+    .metric-title {
       font-size: 0.75rem;
       color: var(--dashboard-text-soft);
       text-transform: uppercase;
       letter-spacing: 0.04em;
+    }
+
+    .metric-value {
+      font-size: 1rem;
+      font-weight: 700;
+      color: var(--dashboard-text);
+      line-height: 1.25;
     }
 
     strong {
@@ -699,12 +723,12 @@ const handleClickClearError = async (program: MT5ProgramInfo) => {
       color: var(--dashboard-text-soft);
     }
 
-    &.positive strong {
-      color: #2f855a;
+    .positive {
+      color: #2f855a !important;
     }
 
-    &.negative strong {
-      color: #c53030;
+    .negative {
+      color: #c53030 !important;
     }
   }
 

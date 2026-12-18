@@ -151,7 +151,7 @@ const handleClickClearAllLog = async () => {
             <th>Deposit</th>
             <th>Balance</th>
             <th>Equity</th>
-            <th>Floating</th>
+            <th>Profit</th>
             <th>Positions</th>
             <th>Today</th>
           </tr>
@@ -192,10 +192,21 @@ const handleClickClearAllLog = async () => {
               </div>
             </td>
             <td> {{ formatNumber(program.data.account_info?.["deposit"] || 0) }} </td>
-            <td> {{ formatNumber(program.data.account_info?.balance) }} </td>
-            <td> {{ formatNumber(program.data.account_info?.equity) }} </td>
-            <td :class="getProfitClass(program.data.account_info?.profit)">
-              {{ formatNumber(program.data.account_info?.profit) }}
+            <td>
+              <span>{{ formatNumber(program.data.account_info?.balance) }} </span>
+              <span class="ml-1" :class="getProfitClass(program.data.account_info?.profit)">
+                <span v-if="program.data.account_info?.profit >= 0">+</span>
+                <span v-else>-</span>
+                {{ formatNumber(Math.abs(program.data.account_info?.profit || 0)) }}
+              </span>
+            </td>
+            <td>
+              <span>
+                {{ formatNumber(program.data.account_info?.equity) }}
+              </span>
+            </td>
+            <td :class="getProfitClass(0)">
+              {{ formatNumber(0) }}
             </td>
             <td>
               {{ program.data.position_list?.length || 0 }}
@@ -211,6 +222,16 @@ const handleClickClearAllLog = async () => {
 </template>
 
 <style scoped lang="scss">
+.positive {
+  color: #2f855a;
+  font-weight: 700;
+}
+
+.negative {
+  color: #c53030;
+  font-weight: 700;
+}
+
 .table-wrap {
   border: 1px solid var(--dashboard-line);
   border-radius: 12px;
@@ -219,16 +240,6 @@ const handleClickClearAllLog = async () => {
 
   tr {
     border-bottom: 1px solid var(--dashboard-line);
-
-    td.positive {
-      color: #2f855a;
-      font-weight: 600;
-    }
-
-    td.negative {
-      color: #c53030;
-      font-weight: 600;
-    }
   }
 }
 
