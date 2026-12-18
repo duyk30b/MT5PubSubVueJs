@@ -70,6 +70,13 @@ const formatNumber = (value: number | undefined | null) => {
   )
 }
 
+const getProfitClass = (value: number | undefined | null) => {
+  const safeValue = Number(value ?? 0)
+  return {
+    positive: safeValue > 0,
+    negative: safeValue < 0,
+  }
+}
 
 const handleOpenTooltip = (isOpen: boolean) => {
   realTimeEnabled.value = !isOpen
@@ -141,9 +148,10 @@ const handleClickClearAllLog = async () => {
             <th>#</th>
             <th>Name</th>
             <th></th>
+            <th>Deposit</th>
             <th>Balance</th>
             <th>Equity</th>
-            <th>Profit</th>
+            <th>Floating</th>
             <th>Positions</th>
             <th>Today</th>
           </tr>
@@ -183,9 +191,12 @@ const handleClickClearAllLog = async () => {
                 </span>
               </div>
             </td>
+            <td> {{ formatNumber(program.data.account_info?.["deposit"] || 0) }} </td>
             <td> {{ formatNumber(program.data.account_info?.balance) }} </td>
             <td> {{ formatNumber(program.data.account_info?.equity) }} </td>
-            <td> {{ formatNumber(program.data.account_info?.profit) }} </td>
+            <td :class="getProfitClass(program.data.account_info?.profit)">
+              {{ formatNumber(program.data.account_info?.profit) }}
+            </td>
             <td>
               {{ program.data.position_list?.length || 0 }}
             </td>
@@ -208,6 +219,16 @@ const handleClickClearAllLog = async () => {
 
   tr {
     border-bottom: 1px solid var(--dashboard-line);
+
+    td.positive {
+      color: #2f855a;
+      font-weight: 600;
+    }
+
+    td.negative {
+      color: #c53030;
+      font-weight: 600;
+    }
   }
 }
 

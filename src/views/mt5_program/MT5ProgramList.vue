@@ -81,9 +81,6 @@ const formatNumber = (value: number | undefined | null) => {
 }
 
 
-
-
-
 const getProfitClass = (value: number | undefined | null) => {
   const safeValue = Number(value ?? 0)
   return {
