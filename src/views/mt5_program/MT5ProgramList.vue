@@ -423,8 +423,8 @@ const handleClickClearError = async (program: MT5ProgramInfo) => {
         </article>
       </div>
 
-      <div class="mt5-position-table-wrap">
-        <div class="mt5-position-head">
+      <details class="mt5-position-table-wrap">
+        <summary class="mt5-position-head">
           <h3 class="flex flex-wrap items-center gap-2">
             <span>{{ program.data.position_list?.length || 0 }} Positions:</span>
             <span>{{ program.data.refresh_time || '-' }}</span>
@@ -442,7 +442,7 @@ const handleClickClearError = async (program: MT5ProgramInfo) => {
               Stop Copy
             </VueButton>
           </template>
-        </div>
+        </summary>
 
         <div class="admin-table-scroll">
           <table class="admin-table mt5-position-table">
@@ -513,7 +513,7 @@ const handleClickClearError = async (program: MT5ProgramInfo) => {
             </tbody>
           </table>
         </div>
-      </div>
+      </details>
     </article>
   </section>
 </template>
@@ -811,7 +811,6 @@ const handleClickClearError = async (program: MT5ProgramInfo) => {
   .mt5-position-table-wrap {
     border: 1px solid var(--dashboard-line);
     border-radius: 12px;
-    overflow: hidden;
   }
 
   .mt5-position-head {
