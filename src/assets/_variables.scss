@@ -1,0 +1,67 @@
+:root {
+  /* Primary & Secondary Colors */
+  --color-primary: #2563eb;
+  --color-primary-light: #3b82f6;
+  --color-primary-dark: #1e40af;
+  --color-secondary: #10b981;
+  --color-secondary-light: #34d399;
+  --color-secondary-dark: #059669;
+
+  /* Header & Layout */
+  --color-header: var(--color-primary);
+  --color-body-bg: #f8fafc;
+
+  /* Table Styles */
+  --color-table-thead-bg: #0f3b76;
+  --color-table-thead-border: #0f3b76;
+  --color-table-thead-text: #ffffff;
+  --color-table-td-border: #e2e8f0;
+  --color-table-td-hover-bg: #dbeafe;
+  --color-table-td-even-bg: #f1f5f9;
+
+  /* Button */
+  --color-btn-primary: var(--color-primary);
+
+  /* Status & Semantic Colors */
+  --text-red: #ef4444;
+  --text-orange: #f97316;
+  --text-green: #10b981;
+  --text-blue: #2563eb;
+  --text-cyan: #0891b2;
+  --text-purple: #a855f7;
+  --text-gray: #6b7280;
+}
+
+html.theme-dark {
+  /* Primary & Secondary Colors */
+  --color-primary: #3b82f6;
+  --color-primary-light: #60a5fa;
+  --color-primary-dark: #1e40af;
+  --color-secondary: #10b981;
+  --color-secondary-light: #34d399;
+  --color-secondary-dark: #059669;
+
+  /* Header & Layout */
+  --color-header: var(--color-primary);
+  --color-body-bg: #0f172a;
+
+  /* Table Styles */
+  --color-table-thead-bg: #1e293b;
+  --color-table-thead-border: #334155;
+  --color-table-thead-text: #f1f5f9;
+  --color-table-td-border: #334155;
+  --color-table-td-hover-bg: #1e3a8a;
+  --color-table-td-even-bg: #1a1f2e;
+
+  /* Button */
+  --color-btn-primary: var(--color-primary);
+
+  /* Status & Semantic Colors */
+  --text-red: #f87171;
+  --text-orange: #fb923c;
+  --text-green: #34d399;
+  --text-blue: #60a5fa;
+  --text-cyan: #22d3ee;
+  --text-purple: #c084fc;
+  --text-gray: #cbd5e1;
+}

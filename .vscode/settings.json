@@ -14,6 +14,18 @@
   "editor.codeActionsOnSave": {
     "source.organizeImports": "explicit"
   },
+  "editor.tokenColorCustomizations": {
+    "textMateRules": [
+      {
+        "scope": [
+          "entity.name.tag"
+        ],
+        "settings": {
+          "foreground": "#4FC1FF"
+        }
+      }
+    ] // Tô màu tag trong vue template
+  },
   "search.exclude": {
     "docs/**": true
   },
@@ -23,5 +35,14 @@
   "js/ts.updateImportsOnFileMove.enabled": "always",
   "js/ts.inlayHints.parameterNames.enabled": "literals",
   "cSpell.language": "en,vi",
-  "cSpell.words": ["antd", "chartjs", "dexie", "MEDIAI", "Sider", "TNHH"]
+  "cSpell.words": [
+    "antd",
+    "chartjs",
+    "dexie",
+    "Exness",
+    "MEDIAI",
+    "Sider",
+    "TNHH",
+    "topbar"
+  ]
 }
