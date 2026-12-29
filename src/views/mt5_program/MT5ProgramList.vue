@@ -33,6 +33,7 @@ const modalMt5AccountSettingRef = ref<InstanceType<typeof ModalMT5AccountSetting
 const mt5ProgramStore = useMt5ProgramStore()
 
 const realTimeEnabled = ref(true)
+const onlyShowPositionToday = ref(true)
 const keyLoading = ref<string>('')
 
 const mt5ProgramInfoList = ref<MT5ProgramInfo[]>([])
@@ -272,17 +273,20 @@ const handleClickClearError = async (program: MT5ProgramInfo) => {
           <IconApartment />
         </div>
         <div>
+          <h1>MT5 Software Instances</h1>
           <div class="flex gap-2 items-center flex-wrap">
-            <h1>MT5 Software Instances</h1>
             <div class="flex gap-1 items-center mt-1 mt5-realtime-toggle">
               <VueSwitch v-model:modelValue="realTimeEnabled" :size="'18px'" />
               <span>Real time:</span>
               <span class="text-xs text-gray-500">
                 {{ mt5ProgramStore.event_time }}
-              </span class="text-xs text-gray-500">
+              </span>
+            </div>
+            <div class="flex gap-1 items-center mt-1 mt5-realtime-toggle">
+              <VueSwitch v-model:modelValue="onlyShowPositionToday" :size="'18px'" />
+              <span>Only show position today</span>
             </div>
           </div>
-          <p>Theo dõi trạng thái MT5, PY, process và setting cho từng program.</p>
         </div>
       </div>
 
@@ -358,10 +362,12 @@ const handleClickClearError = async (program: MT5ProgramInfo) => {
             Close MT5
           </VueButton>
           <VueButton v-if="!program.mt5_account?.isCopying" size="small" color="purple" :icon="IconCopy"
+            :disabled="!program.mt5_account?.isOpening || !(program.mt5_account?.mt5CopyList || []).filter(i => i.copyMode !== CopyMode.Disabled).length"
             @click="handleClickCopyEnabled(program)" :loading="keyLoading === `COPY_ENABLED_${program.program_name}`">
             Start Copy
           </VueButton>
           <VueButton v-else size="small" color="default" :icon="IconStop" @click="handleClickCopyDisabled(program)"
+            :disabled="!program.mt5_account?.isOpening || !(program.mt5_account?.mt5CopyList || []).filter(i => i.copyMode !== CopyMode.Disabled).length"
             :loading="keyLoading === `COPY_DISABLED_${program.program_name}`">
             Stop Copy
           </VueButton>
@@ -398,7 +404,7 @@ const handleClickClearError = async (program: MT5ProgramInfo) => {
         </div>
       </div>
 
-      <div class="mt5-account-grid">
+      <div class="mt-2 mt5-account-grid">
         <article class="mt5-metric-card">
           <div class="metric-title">{{ program.state?.account_info?.server || '-' }}</div>
           <div>
@@ -440,7 +446,7 @@ const handleClickClearError = async (program: MT5ProgramInfo) => {
         </article>
       </div>
 
-      <details class="mt5-position-table-wrap" style="width: 100%;">
+      <details class="mt-2 mt5-position-table-wrap" style="width: 100%;" open>
         <summary class="mt5-position-head">
           <h3 class="flex flex-wrap items-center gap-2">
             <span>{{ program.state?.position_list?.length || 0 }} Positions:</span>
@@ -449,7 +455,7 @@ const handleClickClearError = async (program: MT5ProgramInfo) => {
           <div class="flex gap-2">
             <div v-for="item in program?.mt5_account?.mt5CopyList || []" :key="item.loginMaster">
               <VueTag v-if="item.copyMode === CopyMode.Disabled" color="default" :icon="IconCopy">
-                {{ item.loginMaster }} x {{ item.rate }}
+                <span style="text-decoration: line-through;">{{ item.loginMaster }} x {{ item.rate }}</span>
               </VueTag>
               <VueTag v-if="item.copyMode === CopyMode.OnlyCopyClosePosition" color="cyan" :icon="IconCopy">
                 {{ item.loginMaster }} x {{ item.rate }}
@@ -459,7 +465,6 @@ const handleClickClearError = async (program: MT5ProgramInfo) => {
               </VueTag>
             </div>
           </div>
-
         </summary>
 
         <div class="admin-table-scroll" style="width: 100%;">
@@ -495,8 +500,10 @@ const handleClickClearError = async (program: MT5ProgramInfo) => {
                 </td>
               </tr>
 
-              <tr v-for="(position, index) in program.state?.position_list || []" :key="position.ticket"
-                class="body-row" :style="position.time_msc > startOfToday ? 'font-weight: bold' : ''">
+              <tr
+                v-for="(position, index) in (program.state?.position_list || []).filter(p => !onlyShowPositionToday || p.time_msc > startOfToday)"
+                :key="position.ticket" class="body-row"
+                :style="position.time_msc > startOfToday ? 'font-weight: bold' : ''">
                 <td v-if="CONFIG.MODE === 'development'">
                   <span>
                     <BugDevelopment @update:is-open="handleOpenTooltip" :data="position" />
@@ -575,7 +582,6 @@ const handleClickClearError = async (program: MT5ProgramInfo) => {
   }
 
   .mt5-instance-card {
-    display: grid;
     gap: 14px;
     padding: 16px;
     border-radius: 18px;

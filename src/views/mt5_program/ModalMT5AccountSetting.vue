@@ -166,13 +166,24 @@ defineExpose({ openModal })
         </div>
 
         <div class="" style="flex: 1 1 40%; min-width: 250px">
+          <label>Symbol Prefix</label>
+          <div>
+            <InputText v-model:value="mt5Account.symbolPrefix" />
+          </div>
+        </div>
+
+        <div class="" style="flex: 1 1 40%; min-width: 250px">
+          <label>Symbol Suffix</label>
+          <div>
+            <InputText v-model:value="mt5Account.symbolSuffix" />
+          </div>
+        </div>
+
+        <div class="" style="flex: 1 1 40%; min-width: 250px">
           <label>Time Correction Seconds</label>
           <div>
-            <InputNumber
-              v-model:value="mt5Account.timeCorrectionSeconds"
-              :step="1"
-              placeholder="Example: -10800 with Demo Account"
-            />
+            <InputNumber v-model:value="mt5Account.timeCorrectionSeconds" :step="1"
+              placeholder="Example: -10800 with Demo Account" />
           </div>
         </div>
 
@@ -183,68 +194,44 @@ defineExpose({ openModal })
           </div>
         </div>
 
-        <div class="table-wrapper">
-          <div style="font-weight: bold">Cài đặt COPY</div>
-          <table>
-            <thead>
-              <tr>
-                <th></th>
-                <th style="min-width: 280px">loginMaster</th>
-                <th style="min-width: 100px">rate</th>
-                <th style="min-width: 160px">copyMode</th>
-                <th>allowEmptyPositionList</th>
-                <th>symbolRemovePrefix</th>
-                <th>symbolRemoveSuffix</th>
-                <th>symbolAddPrefix</th>
-                <th>symbolAddSuffix</th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr v-for="mt5Copy in mt5Account.mt5CopyList" :key="mt5Copy._localId">
-                <td class="text-center">
-                  <a
-                    style="color: var(--text-red)"
-                    class="text-xl"
-                    @click="clickRemoveMt5Copy(mt5Copy._localId)"
-                  >
-                    <IconDelete width="22" height="22" />
-                  </a>
-                </td>
-                <td>
-                  <InputSelect v-model:value="mt5Copy.loginMaster" :options="masterLoginOptions" />
-                </td>
-                <td>
-                  <InputNumber v-model:value="mt5Copy.rate" :step="0.1" :validate="{ '>': 0 }" />
-                </td>
-                <td>
-                  <InputSelect v-model:value="mt5Copy.copyMode" :options="copyModeOptions" />
-                </td>
-                <td class="text-center">
-                  <div class="flex justify-center">
-                    <InputCheckbox
-                      v-model:value="mt5Copy.allowEmptyPositionList"
-                      typeParser="number"
-                    />
-                  </div>
-                </td>
-                <td class="text-center">
-                  <InputText v-model:value="mt5Copy.symbolRemovePrefix" />
-                </td>
-                <td class="text-center">
-                  <InputText v-model:value="mt5Copy.symbolRemoveSuffix" />
-                </td>
-                <td class="text-center">
-                  <InputText v-model:value="mt5Copy.symbolAddPrefix" />
-                </td>
-                <td class="text-center">
-                  <InputText v-model:value="mt5Copy.symbolAddSuffix" />
-                </td>
-              </tr>
-            </tbody>
-          </table>
-          <div class="mt-2 mb-4">
-            <a @click="mt5Account.mt5CopyList.push(Mt5Copy.blank())">✚ Thêm copy mới</a>
-          </div>
+        <div style="flex: 1 1 90%; min-width: 250px">
+          <InputCheckbox v-model:value="mt5Account.canEmptyPositionList" typeParser="number"
+            label="Can Empty Position List" />
+        </div>
+      </div>
+
+      <div class="px-4 table-wrapper">
+        <div style="font-weight: bold">Cài đặt COPY</div>
+        <table>
+          <thead>
+            <tr>
+              <th></th>
+              <th style="min-width: 280px">loginMaster</th>
+              <th style="min-width: 100px">rate</th>
+              <th style="min-width: 160px">copyMode</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr v-for="mt5Copy in mt5Account.mt5CopyList" :key="mt5Copy._localId">
+              <td class="text-center">
+                <a style="color: var(--text-red)" class="text-xl" @click="clickRemoveMt5Copy(mt5Copy._localId)">
+                  <IconDelete width="22" height="22" />
+                </a>
+              </td>
+              <td>
+                <InputSelect v-model:value="mt5Copy.loginMaster" :options="masterLoginOptions" />
+              </td>
+              <td>
+                <InputNumber v-model:value="mt5Copy.rate" :step="0.1" :validate="{ '>': 0 }" />
+              </td>
+              <td>
+                <InputSelect v-model:value="mt5Copy.copyMode" :options="copyModeOptions" />
+              </td>
+            </tr>
+          </tbody>
+        </table>
+        <div class="mt-2 mb-4">
+          <a @click="mt5Account.mt5CopyList.push(Mt5Copy.blank())">✚ Thêm copy mới</a>
         </div>
       </div>
 

@@ -24,16 +24,14 @@ export class Mt5AccountApi {
           deposit: mt5Account.deposit,
           withdrawal: mt5Account.withdrawal,
           timeCorrectionSeconds: mt5Account.timeCorrectionSeconds,
+          symbolPrefix: mt5Account.symbolPrefix,
+          symbolSuffix: mt5Account.symbolSuffix,
+          canEmptyPositionList: mt5Account.canEmptyPositionList,
           description: mt5Account.description,
         },
         mt5CopyList: mt5CopyList?.map((i) => {
           return {
             loginMaster: i.loginMaster,
-            symbolRemovePrefix: i.symbolRemovePrefix,
-            symbolRemoveSuffix: i.symbolRemoveSuffix,
-            symbolAddPrefix: i.symbolAddPrefix,
-            symbolAddSuffix: i.symbolAddSuffix,
-            allowEmptyPositionList: i.allowEmptyPositionList,
             rate: i.rate,
             copyMode: i.copyMode,
           }

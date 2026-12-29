@@ -16,6 +16,9 @@ export class Mt5Account extends BaseModel {
   isCopying: boolean
 
   timeCorrectionSeconds: number
+  symbolPrefix: string
+  symbolSuffix: string
+  canEmptyPositionList: number
   description: string
 
   mt5CopyList: Mt5Copy[]
@@ -36,6 +39,9 @@ export class Mt5Account extends BaseModel {
     ins.isCopying = s?.isCopying || false
 
     ins.timeCorrectionSeconds = s?.timeCorrectionSeconds || 0
+    ins.symbolPrefix = s?.symbolPrefix || ''
+    ins.symbolSuffix = s?.symbolSuffix || ''
+    ins.canEmptyPositionList = s?.canEmptyPositionList || 0
     ins.description = s?.description || ''
 
     ins.mt5CopyList = s?.mt5CopyList?.map(Mt5Copy.init) || []
@@ -89,6 +95,9 @@ export class Mt5Account extends BaseModel {
     if (a.isCopying != b.isCopying) return false
 
     if (a.timeCorrectionSeconds != b.timeCorrectionSeconds) return false
+    if (a.symbolPrefix != b.symbolPrefix) return false
+    if (a.symbolSuffix != b.symbolSuffix) return false
+    if (a.canEmptyPositionList != b.canEmptyPositionList) return false
     if (a.description != b.description) return false
     return true
   }

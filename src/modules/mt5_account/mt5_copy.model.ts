@@ -16,11 +16,6 @@ export class Mt5Copy extends BaseModel {
   id: number
   loginMaster: number
   loginFollower: number
-  symbolRemovePrefix: string
-  symbolRemoveSuffix: string
-  symbolAddPrefix: string
-  symbolAddSuffix: string
-  allowEmptyPositionList: number
   rate: number
   copyMode: number
 
@@ -30,11 +25,6 @@ export class Mt5Copy extends BaseModel {
     ins.id = s?.id || 0
     ins.loginMaster = s?.loginMaster || 0
     ins.loginFollower = s?.loginFollower || 0
-    ins.symbolRemovePrefix = s?.symbolRemovePrefix || ''
-    ins.symbolRemoveSuffix = s?.symbolRemoveSuffix || ''
-    ins.symbolAddPrefix = s?.symbolAddPrefix || ''
-    ins.symbolAddSuffix = s?.symbolAddSuffix || ''
-    ins.allowEmptyPositionList = s?.allowEmptyPositionList || 0
     ins.rate = s?.rate || 1
     ins.copyMode = s?.copyMode || CopyMode.Disabled
     return ins
@@ -73,11 +63,6 @@ export class Mt5Copy extends BaseModel {
     if (a.id != b.id) return false
     if (a.loginMaster != b.loginMaster) return false
     if (a.loginFollower != b.loginFollower) return false
-    if (a.symbolRemovePrefix != b.symbolRemovePrefix) return false
-    if (a.symbolRemoveSuffix != b.symbolRemoveSuffix) return false
-    if (a.symbolAddPrefix != b.symbolAddPrefix) return false
-    if (a.symbolAddSuffix != b.symbolAddSuffix) return false
-    if (a.allowEmptyPositionList != b.allowEmptyPositionList) return false
     if (a.rate != b.rate) return false
     if (a.copyMode != b.copyMode) return false
 
