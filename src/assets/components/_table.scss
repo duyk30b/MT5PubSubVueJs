@@ -2,7 +2,7 @@
   overflow-x: auto;
 
   & > table {
-    color: #333;
+    color: var(--color-table-text);
     width: 100%;
 
     & > thead {

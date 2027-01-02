@@ -1,23 +1,34 @@
 import { BaseModel } from '../_base/base.model'
 
-export enum CopyMode {
+export enum CopyActionMode {
   Disabled = 0,
   OnlyCopyClosePosition = 1,
   CopyAllOpenAndClose = 2,
 }
 
-export const CopyModeText = {
-  [CopyMode.Disabled]: 'Disabled',
-  [CopyMode.OnlyCopyClosePosition]: 'Only Close',
-  [CopyMode.CopyAllOpenAndClose]: 'Copy All',
+export enum CopyVolumeType {
+  FollowerToMasterEquityRatio = 1,
+  MasterVolume = 2,
+}
+
+export const CopyActionModeText = {
+  [CopyActionMode.Disabled]: 'Disabled',
+  [CopyActionMode.OnlyCopyClosePosition]: 'Only Close',
+  [CopyActionMode.CopyAllOpenAndClose]: 'Copy All',
+}
+
+export const CopyVolumeTypeText = {
+  [CopyVolumeType.FollowerToMasterEquityRatio]: 'Follower to Master Equity Ratio',
+  [CopyVolumeType.MasterVolume]: 'Master Volume',
 }
 
 export class Mt5Copy extends BaseModel {
   id: number
   loginMaster: number
   loginFollower: number
-  rate: number
-  copyMode: number
+  copyActionMode: CopyActionMode
+  copyVolumeType: CopyVolumeType
+  scaling: number
 
   static init(s?: Mt5Copy): Mt5Copy {
     const ins = new Mt5Copy()
@@ -25,8 +36,9 @@ export class Mt5Copy extends BaseModel {
     ins.id = s?.id || 0
     ins.loginMaster = s?.loginMaster || 0
     ins.loginFollower = s?.loginFollower || 0
-    ins.rate = s?.rate || 1
-    ins.copyMode = s?.copyMode || CopyMode.Disabled
+    ins.copyActionMode = s?.copyActionMode || CopyActionMode.Disabled
+    ins.copyVolumeType = s?.copyVolumeType || CopyVolumeType.FollowerToMasterEquityRatio
+    ins.scaling = s?.scaling || 1
     return ins
   }
 
@@ -63,8 +75,9 @@ export class Mt5Copy extends BaseModel {
     if (a.id != b.id) return false
     if (a.loginMaster != b.loginMaster) return false
     if (a.loginFollower != b.loginFollower) return false
-    if (a.rate != b.rate) return false
-    if (a.copyMode != b.copyMode) return false
+    if (a.copyActionMode != b.copyActionMode) return false
+    if (a.copyVolumeType != b.copyVolumeType) return false
+    if (a.scaling != b.scaling) return false
 
     return true
   }

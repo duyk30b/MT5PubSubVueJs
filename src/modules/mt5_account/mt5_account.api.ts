@@ -32,8 +32,9 @@ export class Mt5AccountApi {
         mt5CopyList: mt5CopyList?.map((i) => {
           return {
             loginMaster: i.loginMaster,
-            rate: i.rate,
-            copyMode: i.copyMode,
+            copyActionMode: i.copyActionMode,
+            copyVolumeType: i.copyVolumeType,
+            scaling: i.scaling,
           }
         }),
       },

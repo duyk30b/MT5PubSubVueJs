@@ -5,7 +5,7 @@ import { AlertStore } from '@/common/vue-alert/vue-alert.store'
 import { InputCheckbox, InputNumber, InputSelect, InputText } from '@/common/vue-form'
 import VueModal from '@/common/vue-modal/VueModal.vue'
 import { Mt5Account, Mt5AccountApi } from '@/modules/mt5_account'
-import { CopyMode, CopyModeText, Mt5Copy } from '@/modules/mt5_account/mt5_copy.model'
+import { CopyActionMode, CopyActionModeText, CopyVolumeType, CopyVolumeTypeText, Mt5Copy } from '@/modules/mt5_account/mt5_copy.model'
 import { useMt5ProgramStore } from '@/stores/mt5_program.store'
 import { ESTypescript } from '@/utils'
 import { computed, ref } from 'vue'
@@ -33,9 +33,16 @@ const masterLoginOptions = computed(() => {
 })
 
 const copyModeOptions = computed(() => {
-  return ESTypescript.keysEnum(CopyMode).map((key) => ({
-    label: CopyModeText[CopyMode[key]],
-    value: CopyMode[key],
+  return ESTypescript.keysEnum(CopyActionMode).map((key) => ({
+    label: CopyActionModeText[CopyActionMode[key]],
+    value: CopyActionMode[key],
+  }))
+})
+
+const copyVolumeTypeOptions = computed(() => {
+  return ESTypescript.keysEnum(CopyVolumeType).map((key) => ({
+    label: CopyVolumeTypeText[CopyVolumeType[key]],
+    value: CopyVolumeType[key],
   }))
 })
 
@@ -207,8 +214,9 @@ defineExpose({ openModal })
             <tr>
               <th></th>
               <th style="min-width: 280px">loginMaster</th>
-              <th style="min-width: 100px">rate</th>
-              <th style="min-width: 160px">copyMode</th>
+              <th style="min-width: 160px">copyActionMode</th>
+              <th style="min-width: 100px">copyVolumeType</th>
+              <th style="min-width: 100px">scaling</th>
             </tr>
           </thead>
           <tbody>
@@ -222,10 +230,13 @@ defineExpose({ openModal })
                 <InputSelect v-model:value="mt5Copy.loginMaster" :options="masterLoginOptions" />
               </td>
               <td>
-                <InputNumber v-model:value="mt5Copy.rate" :step="0.1" :validate="{ '>': 0 }" />
+                <InputSelect v-model:value="mt5Copy.copyActionMode" :options="copyModeOptions" />
               </td>
               <td>
-                <InputSelect v-model:value="mt5Copy.copyMode" :options="copyModeOptions" />
+                <InputSelect v-model:value="mt5Copy.copyVolumeType" :options="copyVolumeTypeOptions" />
+              </td>
+              <td>
+                <InputNumber v-model:value="mt5Copy.scaling" :step="0.1" :validate="{ '>': 0 }" />
               </td>
             </tr>
           </tbody>

@@ -19,6 +19,7 @@ import VueTooltip from '@/common/popover/VueTooltip.vue'
 import { AlertStore } from '@/common/vue-alert/vue-alert.store'
 import { VueSwitch } from '@/common/vue-form'
 import { CONFIG } from '@/config'
+import { CopyActionMode } from '@/modules/mt5_account/mt5_copy.model.ts'
 import { MT5ProgramApi } from '@/modules/mt5_program/mt5_program.api.ts'
 import type { MT5ProgramInfo } from '@/modules/mt5_program/mt5_program_info.model.ts'
 import { useMt5ProgramStore } from '@/stores/mt5_program.store.ts'
@@ -26,14 +27,15 @@ import { ESTimer } from '@/utils'
 import { computed, ref, watchEffect } from 'vue'
 import BugDevelopment from '../component/BugDevelopment.vue'
 import ModalMT5AccountSetting from './ModalMT5AccountSetting.vue'
-import { CopyMode } from '@/modules/mt5_account/mt5_copy.model.ts'
 
 const modalMt5AccountSettingRef = ref<InstanceType<typeof ModalMT5AccountSetting>>()
 
 const mt5ProgramStore = useMt5ProgramStore()
 
-const realTimeEnabled = ref(true)
-const onlyShowPositionToday = ref(true)
+const enableRealTime = ref(true)
+const enableShowPositionFull = ref(false)
+const enableShowProgramClose = ref(false)
+
 const keyLoading = ref<string>('')
 
 const mt5ProgramInfoList = ref<MT5ProgramInfo[]>([])
@@ -42,7 +44,7 @@ const positionSortColumn = ref<'symbol' | 'time_msc' | 'profit' | ''>('')
 const positionSortValue = ref<'ASC' | 'DESC' | ''>('')
 
 watchEffect(() => {
-  if (realTimeEnabled.value) {
+  if (enableRealTime.value) {
     mt5ProgramInfoList.value = [...mt5ProgramStore.mt5ProgramInfoList]
     if (positionSortColumn.value && positionSortValue.value) {
       mt5ProgramInfoList.value.forEach(program => {
@@ -92,7 +94,7 @@ const getProfitClass = (value: number | undefined | null) => {
 }
 
 const handleOpenTooltip = (isOpen: boolean) => {
-  realTimeEnabled.value = !isOpen
+  enableRealTime.value = !isOpen
 }
 
 const changePositionSort = async (column: 'symbol' | 'time_msc' | 'profit' | '') => {
@@ -113,27 +115,27 @@ const handleClickRefreshAll = async () => {
     return
   }
   keyLoading.value = 'REFRESH_ALL'
-  realTimeEnabled.value = false
+  enableRealTime.value = false
   try {
     await MT5ProgramApi.refreshAll()
   } catch (error: any) {
     AlertStore.addError(error.message)
   } finally {
     keyLoading.value = ''
-    realTimeEnabled.value = true
+    enableRealTime.value = true
   }
 }
 
 const handleClickClearAllLog = async () => {
   keyLoading.value = 'CLEAR_ALL_LOG'
-  realTimeEnabled.value = false
+  enableRealTime.value = false
   try {
     await MT5ProgramApi.clearAllLog()
   } catch (error: any) {
     AlertStore.addError(error.message)
   } finally {
     keyLoading.value = ''
-    realTimeEnabled.value = true
+    enableRealTime.value = true
   }
 }
 
@@ -143,14 +145,14 @@ const handleClickRefresh = async (program: MT5ProgramInfo) => {
   }
   const key = `REFRESH_${program.program_name}`
   keyLoading.value = key
-  realTimeEnabled.value = false
+  enableRealTime.value = false
   try {
     await MT5ProgramApi.refresh({ program_name: program.program_name })
   } catch (error: any) {
     AlertStore.addError(error.message)
   } finally {
     keyLoading.value = ''
-    realTimeEnabled.value = true
+    enableRealTime.value = true
   }
 }
 
@@ -159,7 +161,7 @@ const handleClickOpen = async (program: MT5ProgramInfo) => {
     return
   }
   keyLoading.value = `OPEN_${program.program_name}`
-  realTimeEnabled.value = false
+  enableRealTime.value = false
   try {
     await MT5ProgramApi.open({
       program_name: program.program_name,
@@ -168,7 +170,7 @@ const handleClickOpen = async (program: MT5ProgramInfo) => {
     AlertStore.addError(error.message)
   } finally {
     keyLoading.value = ''
-    realTimeEnabled.value = true
+    enableRealTime.value = true
   }
 }
 
@@ -177,7 +179,7 @@ const handleClickClose = async (program: MT5ProgramInfo) => {
     return
   }
   keyLoading.value = `CLOSE_${program.program_name}`
-  realTimeEnabled.value = false
+  enableRealTime.value = false
   try {
     await MT5ProgramApi.close({
       program_name: program.program_name,
@@ -186,7 +188,7 @@ const handleClickClose = async (program: MT5ProgramInfo) => {
     AlertStore.addError(error.message)
   } finally {
     keyLoading.value = ''
-    realTimeEnabled.value = true
+    enableRealTime.value = true
   }
 }
 
@@ -195,7 +197,7 @@ const handleClickCopyEnabled = async (program: MT5ProgramInfo) => {
     return
   }
   keyLoading.value = `COPY_ENABLED_${program.program_name}`
-  realTimeEnabled.value = false
+  enableRealTime.value = false
   try {
     await MT5ProgramApi.copyEnabled({
       program_name: program.program_name,
@@ -205,7 +207,7 @@ const handleClickCopyEnabled = async (program: MT5ProgramInfo) => {
     AlertStore.addError(error.message)
   } finally {
     keyLoading.value = ''
-    realTimeEnabled.value = true
+    enableRealTime.value = true
   }
 }
 
@@ -214,7 +216,7 @@ const handleClickCopyDisabled = async (program: MT5ProgramInfo) => {
     return
   }
   keyLoading.value = `COPY_DISABLED_${program.program_name}`
-  realTimeEnabled.value = false
+  enableRealTime.value = false
   try {
     await MT5ProgramApi.copyDisabled({
       program_name: program.program_name,
@@ -223,7 +225,7 @@ const handleClickCopyDisabled = async (program: MT5ProgramInfo) => {
     AlertStore.addError(error.message)
   } finally {
     keyLoading.value = ''
-    realTimeEnabled.value = true
+    enableRealTime.value = true
   }
 }
 
@@ -276,15 +278,19 @@ const handleClickClearError = async (program: MT5ProgramInfo) => {
           <h1>MT5 Software Instances</h1>
           <div class="flex gap-2 items-center flex-wrap">
             <div class="flex gap-1 items-center mt-1 mt5-realtime-toggle">
-              <VueSwitch v-model:modelValue="realTimeEnabled" :size="'18px'" />
+              <VueSwitch v-model:modelValue="enableRealTime" :size="'18px'" />
               <span>Real time:</span>
               <span class="text-xs text-gray-500">
                 {{ mt5ProgramStore.event_time }}
               </span>
             </div>
             <div class="flex gap-1 items-center mt-1 mt5-realtime-toggle">
-              <VueSwitch v-model:modelValue="onlyShowPositionToday" :size="'18px'" />
-              <span>Only show position today</span>
+              <VueSwitch v-model:modelValue="enableShowPositionFull" :size="'18px'" />
+              <span>Show position full</span>
+            </div>
+            <div class="flex gap-1 items-center mt-1 mt5-realtime-toggle">
+              <VueSwitch v-model:modelValue="enableShowProgramClose" :size="'18px'" />
+              <span>Show program close</span>
             </div>
           </div>
         </div>
@@ -308,238 +314,241 @@ const handleClickClearError = async (program: MT5ProgramInfo) => {
       Không có program nào đang mở.
     </div>
 
-    <article v-for="(program, index) in mt5ProgramInfoList" :key="program.program_name"
-      class="admin-table-card mt5-instance-card">
-      <div class="mt5-instance-head">
-        <div class="mt5-instance-head-main">
-          <div class="mt5-instance-title-row">
-            <div class="mt5-instance-name flex items-center gap-2">
-              <span v-if="CONFIG.MODE === 'development'">
-                <BugDevelopment @update:is-open="handleOpenTooltip" :data="program" />
-              </span>
-              <span>{{ program.mt5_account?.id }} - </span>
-              <span>{{ program.program_name }}</span>
-              <span class="">
-                <VueTooltip maxHeight="600px" maxWidth="800px" @update:is-open="handleOpenTooltip">
-                  <template #trigger>
-                    <IconForm style="cursor: pointer;" width="1.2em" height="1.2em"
-                      :style="{ color: program.log_list.length ? 'green' : '' }" />
-                  </template>
-                  <pre style="">{{ JSON.stringify(program.log_list, null, 4) }}</pre>
-                </VueTooltip>
-              </span>
-              <span>
-                <VueTooltip maxHeight="600px" maxWidth="800px" @update:is-open="handleOpenTooltip">
-                  <template #trigger>
-                    <IconExclamationCircle style="cursor: pointer" width="1.2em" height="1.2em"
-                      :style="{ color: program.error_list.length ? 'red' : '' }" />
-                  </template>
-                  <pre style="">{{ JSON.stringify(program.error_list, null, 4) }}</pre>
-                </VueTooltip>
-              </span>
+    <template v-for="(program, index) in mt5ProgramInfoList" :key="program.program_name">
+      <article v-if="enableShowProgramClose ? true : program.isOpening">
+        <div class="mt5-instance-head">
+          <div class="mt5-instance-head-main">
+            <div class="mt5-instance-title-row">
+              <div class="mt5-instance-name flex items-center gap-2">
+                <span v-if="CONFIG.MODE === 'development'">
+                  <BugDevelopment @update:is-open="handleOpenTooltip" :data="program" />
+                </span>
+                <span>{{ program.mt5_account?.id }} - </span>
+                <span>{{ program.program_name }}</span>
+                <span class="">
+                  <VueTooltip maxHeight="600px" maxWidth="800px" @update:is-open="handleOpenTooltip">
+                    <template #trigger>
+                      <IconForm style="cursor: pointer;" width="1.2em" height="1.2em"
+                        :style="{ color: program.log_list.length ? 'green' : '' }" />
+                    </template>
+                    <pre style="">{{ JSON.stringify(program.log_list, null, 4) }}</pre>
+                  </VueTooltip>
+                </span>
+                <span>
+                  <VueTooltip maxHeight="600px" maxWidth="800px" @update:is-open="handleOpenTooltip">
+                    <template #trigger>
+                      <IconExclamationCircle style="cursor: pointer" width="1.2em" height="1.2em"
+                        :style="{ color: program.error_list.length ? 'red' : '' }" />
+                    </template>
+                    <pre style="">{{ JSON.stringify(program.error_list, null, 4) }}</pre>
+                  </VueTooltip>
+                </span>
+              </div>
+
+              <div class="mt5-instance-badges" v-if="program.isOpening">
+                <VueTag color="green">
+                  EXE PID: {{ program.state?.exe_process?.pid || '-' }}
+                </VueTag>
+                <VueTag color="purple">
+                  PY PID: {{ program.state?.py_process?.pid || '-' }}
+                </VueTag>
+              </div>
             </div>
 
-            <div class="mt5-instance-badges" v-if="program.isOpening">
-              <VueTag color="green">
-                EXE PID: {{ program.state?.exe_process?.pid || '-' }}
-              </VueTag>
-              <VueTag color="purple">
-                PY PID: {{ program.state?.py_process?.pid || '-' }}
-              </VueTag>
-            </div>
+            <div class="mt5-instance-path">{{ program.path || '-' }}</div>
           </div>
 
-          <div class="mt5-instance-path">{{ program.path || '-' }}</div>
+          <div class="flex flex-wrap items-center mt5-instance-actions">
+            <VueButton v-if="!program.mt5_account?.isOpening" size="small" color="green" :icon="IconSend"
+              @click="handleClickOpen(program)" :loading="keyLoading == `OPEN_${program.program_name}`">
+              Open MT5
+            </VueButton>
+            <VueButton v-if="program.mt5_account?.isOpening" size="small" color="default" :icon="IconClose"
+              @click="handleClickClose(program)" :loading="keyLoading == `CLOSE_${program.program_name}`">
+              Close MT5
+            </VueButton>
+            <VueButton v-if="!program.mt5_account?.isCopying" size="small" color="purple" :icon="IconCopy"
+              :disabled="!program.mt5_account?.isOpening || !(program.mt5_account?.mt5CopyList || []).filter(i => i.copyActionMode !== CopyActionMode.Disabled).length"
+              @click="handleClickCopyEnabled(program)" :loading="keyLoading === `COPY_ENABLED_${program.program_name}`">
+              Start Copy
+            </VueButton>
+            <VueButton v-else size="small" color="default" :icon="IconStop" @click="handleClickCopyDisabled(program)"
+              :disabled="!program.mt5_account?.isOpening || !(program.mt5_account?.mt5CopyList || []).filter(i => i.copyActionMode !== CopyActionMode.Disabled).length"
+              :loading="keyLoading === `COPY_DISABLED_${program.program_name}`">
+              Stop Copy
+            </VueButton>
+            <VueDropdown>
+              <template #trigger>
+                <div class="px-1 py-1 cursor-pointer">
+                  <IconSetting />
+                </div>
+              </template>
+              <div class="px-3 pt-1 pb-2">
+                <div class="flex gap-2 cursor-pointer mt-2" style="font-size: 0.9em;"
+                  @click="handleClickOpenSetting(program)">
+                  <IconSetting width="20" height="20" style="color: var(--dashboard-primary)" />
+                  <strong class="block mb-1">Account Setting</strong>
+                </div>
+                <div class="flex gap-2 cursor-pointer mt-1 pt-2"
+                  style="font-size: 0.9em; border-top: 1px solid #cdcdcd;" @click="handleClickClearLog(program)">
+                  <IconSetting width="20" height="20" style="color: var(--dashboard-primary)" />
+                  <strong class="block mb-1">Clear Log</strong>
+                </div>
+                <div class="flex gap-2 cursor-pointer mt-1 pt-2" style="font-size: 0.9em;border-top: 1px solid #cdcdcd;"
+                  @click="handleClickClearError(program)">
+                  <IconSetting width="20" height="20" style="color: var(--dashboard-primary)" />
+                  <strong class="block mb-1">Clear Error</strong>
+                </div>
+                <div class="flex gap-2 cursor-pointer mt-1 pt-2" style="font-size: 0.9em;border-top: 1px solid #cdcdcd;"
+                  @click="handleClickRefresh(program)">
+                  <IconSetting width="20" height="20" style="color: var(--dashboard-primary)" />
+                  <strong class="block mb-1">Refresh</strong>
+                </div>
+              </div>
+            </VueDropdown>
+
+          </div>
         </div>
 
-        <div class="flex flex-wrap items-center mt5-instance-actions">
-          <VueButton v-if="!program.mt5_account?.isOpening" size="small" color="green" :icon="IconSend"
-            @click="handleClickOpen(program)" :loading="keyLoading == `OPEN_${program.program_name}`">
-            Open MT5
-          </VueButton>
-          <VueButton v-if="program.mt5_account?.isOpening" size="small" color="default" :icon="IconClose"
-            @click="handleClickClose(program)" :loading="keyLoading == `CLOSE_${program.program_name}`">
-            Close MT5
-          </VueButton>
-          <VueButton v-if="!program.mt5_account?.isCopying" size="small" color="purple" :icon="IconCopy"
-            :disabled="!program.mt5_account?.isOpening || !(program.mt5_account?.mt5CopyList || []).filter(i => i.copyMode !== CopyMode.Disabled).length"
-            @click="handleClickCopyEnabled(program)" :loading="keyLoading === `COPY_ENABLED_${program.program_name}`">
-            Start Copy
-          </VueButton>
-          <VueButton v-else size="small" color="default" :icon="IconStop" @click="handleClickCopyDisabled(program)"
-            :disabled="!program.mt5_account?.isOpening || !(program.mt5_account?.mt5CopyList || []).filter(i => i.copyMode !== CopyMode.Disabled).length"
-            :loading="keyLoading === `COPY_DISABLED_${program.program_name}`">
-            Stop Copy
-          </VueButton>
-          <VueDropdown>
-            <template #trigger>
-              <div class="px-1 py-1 cursor-pointer">
-                <IconSetting />
-              </div>
-            </template>
-            <div class="px-3 pt-1 pb-2">
-              <div class="flex gap-2 cursor-pointer mt-2" style="font-size: 0.9em;"
-                @click="handleClickOpenSetting(program)">
-                <IconSetting width="20" height="20" style="color: var(--dashboard-primary)" />
-                <strong class="block mb-1">Account Setting</strong>
-              </div>
-              <div class="flex gap-2 cursor-pointer mt-1 pt-2" style="font-size: 0.9em; border-top: 1px solid #cdcdcd;"
-                @click="handleClickClearLog(program)">
-                <IconSetting width="20" height="20" style="color: var(--dashboard-primary)" />
-                <strong class="block mb-1">Clear Log</strong>
-              </div>
-              <div class="flex gap-2 cursor-pointer mt-1 pt-2" style="font-size: 0.9em;border-top: 1px solid #cdcdcd;"
-                @click="handleClickClearError(program)">
-                <IconSetting width="20" height="20" style="color: var(--dashboard-primary)" />
-                <strong class="block mb-1">Clear Error</strong>
-              </div>
-              <div class="flex gap-2 cursor-pointer mt-1 pt-2" style="font-size: 0.9em;border-top: 1px solid #cdcdcd;"
-                @click="handleClickRefresh(program)">
-                <IconSetting width="20" height="20" style="color: var(--dashboard-primary)" />
-                <strong class="block mb-1">Refresh</strong>
+        <div class="mt-2 mt5-account-grid">
+          <article class="mt5-metric-card">
+            <div class="metric-title">{{ program.state?.account_info?.server || '-' }}</div>
+            <div>
+              <strong>{{ program.state?.account_info?.name || '-' }}</strong>
+              <strong> - {{ program.state?.account_info?.login || '-' }}</strong>
+            </div>
+          </article>
+
+          <article class="mt5-metric-card">
+            <div class="metric-title">Deposit</div>
+            <div class="metric-value">
+              {{ formatNumber(program.mt5_account?.deposit) }}
+            </div>
+          </article>
+          <article class="mt5-metric-card">
+            <div class="metric-title">Withdrawal</div>
+            <div class="metric-value">
+              {{ formatNumber(program.mt5_account?.withdrawal) }}
+            </div>
+          </article>
+
+          <article class="mt5-metric-card">
+            <div class="metric-title">Balance</div>
+            <div class="metric-value">
+              <span>{{ formatNumber(program.state?.account_info?.balance) }}</span>
+              <span class="ml-1" :class="getProfitClass(program.state?.account_info?.profit)">
+                <span v-if="program.state?.account_info?.profit >= 0">+</span>
+                <span v-else>-</span>
+                {{ formatNumber(Math.abs(program.state?.account_info?.profit || 0)) }}
+              </span>
+            </div>
+          </article>
+
+          <article class="mt5-metric-card">
+            <div class="metric-title">Equity</div>
+            <div class="metric-value flex gap-2">
+              <span> {{ formatNumber(program.state?.account_info?.equity) }} </span>
+            </div>
+          </article>
+        </div>
+
+        <details class="mt-2 mt5-position-table-wrap" style="width: 100%;" open>
+          <summary class="mt5-position-head">
+            <h3 class="flex flex-wrap items-center gap-2">
+              <span>{{ program.state?.position_list?.length || 0 }} Positions:</span>
+              <span>{{ ESTimer.timeToText(program.state?.refresh_time, 'YYYY-MM-DD hh:mm:ss.xxx') || '-' }}</span>
+            </h3>
+            <div class="flex gap-2">
+              <div v-for="item in program?.mt5_account?.mt5CopyList || []" :key="item.loginMaster">
+                <VueTag v-if="item.copyActionMode === CopyActionMode.Disabled" color="default" :icon="IconCopy">
+                  <span style="text-decoration: line-through;">{{ item.loginMaster }} x {{ item.scaling }}</span>
+                </VueTag>
+                <VueTag v-if="item.copyActionMode === CopyActionMode.OnlyCopyClosePosition" color="cyan"
+                  :icon="IconCopy">
+                  {{ item.loginMaster }} x {{ item.scaling }}
+                </VueTag>
+                <VueTag v-if="item.copyActionMode === CopyActionMode.CopyAllOpenAndClose" color="green"
+                  :icon="IconCopy">
+                  {{ item.loginMaster }} x {{ item.scaling }}
+                </VueTag>
               </div>
             </div>
-          </VueDropdown>
+          </summary>
 
-        </div>
-      </div>
+          <div class="admin-table-scroll" style="width: 100%;">
+            <table class="admin-table mt5-position-table">
+              <thead>
+                <tr>
+                  <th v-if="CONFIG.MODE === 'development'"></th>
+                  <th>#</th>
+                  <th>Ticket</th>
+                  <th class="flex items-center gap-1 cursor-pointer" @click="changePositionSort('symbol')">
+                    <span>Symbol</span>
+                    <IconSortChange :sort="positionSortColumn === 'symbol' ? positionSortValue : ''" />
+                  </th>
+                  <th>Type</th>
+                  <th>Volume</th>
+                  <th class="flex items-center gap-1 cursor-pointer" @click="changePositionSort('time_msc')">
+                    <span>Open Time</span>
+                    <IconSortChange :sort="positionSortColumn === 'time_msc' ? positionSortValue : ''" />
+                  </th>
+                  <th style="text-align: center">Price</th>
+                  <th class="flex items-center gap-1 cursor-pointer" @click="changePositionSort('profit')">
+                    <span>Profit</span>
+                    <IconSortChange :sort="positionSortColumn === 'profit' ? positionSortValue : ''" />
+                  </th>
+                  <th>Comment</th>
+                </tr>
+              </thead>
 
-      <div class="mt-2 mt5-account-grid">
-        <article class="mt5-metric-card">
-          <div class="metric-title">{{ program.state?.account_info?.server || '-' }}</div>
-          <div>
-            <strong>{{ program.state?.account_info?.name || '-' }}</strong>
-            <strong> - {{ program.state?.account_info?.login || '-' }}</strong>
+              <tbody>
+                <tr v-if="!program.state?.position_list?.length">
+                  <td colspan="100" class="admin-empty-cell">
+                    Không có position đang mở.
+                  </td>
+                </tr>
+
+                <tr
+                  v-for="(position, index) in (program.state?.position_list || []).filter(p => enableShowPositionFull || p.time_msc > startOfToday)"
+                  :key="position.ticket" class="body-row"
+                  :style="position.time_msc > startOfToday ? 'font-weight: bold' : ''">
+                  <td v-if="CONFIG.MODE === 'development'">
+                    <span>
+                      <BugDevelopment @update:is-open="handleOpenTooltip" :data="position" />
+                    </span>
+                  </td>
+                  <td>{{ index + 1 }}</td>
+                  <td>{{ position.ticket }}</td>
+                  <td>{{ position.symbol || '-' }}</td>
+                  <td>
+                    <VueTag :color="position.type === 0 ? 'green' : position.type === 1 ? 'red' : 'default'
+                      ">
+                      {{ position.type == 0 ? 'BUY' : position.type === 1 ? 'SELL' : `TYPE ${position.type ?? '-'}` }}
+                    </VueTag>
+                  </td>
+                  <td>{{ position.volume }}</td>
+                  <td>
+                    {{
+                      ESTimer.timeToText(
+                        position.time_msc + (program.mt5_account?.timeCorrectionSeconds || 0) * 1000,
+                        'YYYY-MM-DD hh:mm:ss.xxx', 7)
+                    }}
+                  </td>
+                  <td style="text-align: center">
+                    {{ formatNumber(position.price_open) }} ➞
+                    {{ formatNumber(position.price_current) }}
+                  </td>
+                  <td :class="getProfitClass(position.profit)">
+                    {{ formatNumber(position.profit) }}
+                  </td>
+                  <td class="position-comment">{{ position.comment || '-' }}</td>
+                </tr>
+              </tbody>
+            </table>
           </div>
-        </article>
-
-        <article class="mt5-metric-card">
-          <div class="metric-title">Deposit</div>
-          <div class="metric-value">
-            {{ formatNumber(program.mt5_account?.deposit) }}
-          </div>
-        </article>
-        <article class="mt5-metric-card">
-          <div class="metric-title">Withdrawal</div>
-          <div class="metric-value">
-            {{ formatNumber(program.mt5_account?.withdrawal) }}
-          </div>
-        </article>
-
-        <article class="mt5-metric-card">
-          <div class="metric-title">Balance</div>
-          <div class="metric-value">
-            <span>{{ formatNumber(program.state?.account_info?.balance) }}</span>
-            <span class="ml-1" :class="getProfitClass(program.state?.account_info?.profit)">
-              <span v-if="program.state?.account_info?.profit >= 0">+</span>
-              <span v-else>-</span>
-              {{ formatNumber(Math.abs(program.state?.account_info?.profit || 0)) }}
-            </span>
-          </div>
-        </article>
-
-        <article class="mt5-metric-card">
-          <div class="metric-title">Equity</div>
-          <div class="metric-value flex gap-2">
-            <span> {{ formatNumber(program.state?.account_info?.equity) }} </span>
-          </div>
-        </article>
-      </div>
-
-      <details class="mt-2 mt5-position-table-wrap" style="width: 100%;" open>
-        <summary class="mt5-position-head">
-          <h3 class="flex flex-wrap items-center gap-2">
-            <span>{{ program.state?.position_list?.length || 0 }} Positions:</span>
-            <span>{{ ESTimer.timeToText(program.state?.refresh_time, 'YYYY-MM-DD hh:mm:ss.xxx') || '-' }}</span>
-          </h3>
-          <div class="flex gap-2">
-            <div v-for="item in program?.mt5_account?.mt5CopyList || []" :key="item.loginMaster">
-              <VueTag v-if="item.copyMode === CopyMode.Disabled" color="default" :icon="IconCopy">
-                <span style="text-decoration: line-through;">{{ item.loginMaster }} x {{ item.rate }}</span>
-              </VueTag>
-              <VueTag v-if="item.copyMode === CopyMode.OnlyCopyClosePosition" color="cyan" :icon="IconCopy">
-                {{ item.loginMaster }} x {{ item.rate }}
-              </VueTag>
-              <VueTag v-if="item.copyMode === CopyMode.CopyAllOpenAndClose" color="green" :icon="IconCopy">
-                {{ item.loginMaster }} x {{ item.rate }}
-              </VueTag>
-            </div>
-          </div>
-        </summary>
-
-        <div class="admin-table-scroll" style="width: 100%;">
-          <table class="admin-table mt5-position-table">
-            <thead>
-              <tr>
-                <th v-if="CONFIG.MODE === 'development'"></th>
-                <th>#</th>
-                <th>Ticket</th>
-                <th class="flex items-center gap-1 cursor-pointer" @click="changePositionSort('symbol')">
-                  <span>Symbol</span>
-                  <IconSortChange :sort="positionSortColumn === 'symbol' ? positionSortValue : ''" />
-                </th>
-                <th>Type</th>
-                <th>Volume</th>
-                <th class="flex items-center gap-1 cursor-pointer" @click="changePositionSort('time_msc')">
-                  <span>Open Time</span>
-                  <IconSortChange :sort="positionSortColumn === 'time_msc' ? positionSortValue : ''" />
-                </th>
-                <th style="text-align: center">Price</th>
-                <th class="flex items-center gap-1 cursor-pointer" @click="changePositionSort('profit')">
-                  <span>Profit</span>
-                  <IconSortChange :sort="positionSortColumn === 'profit' ? positionSortValue : ''" />
-                </th>
-                <th>Comment</th>
-              </tr>
-            </thead>
-
-            <tbody>
-              <tr v-if="!program.state?.position_list?.length">
-                <td colspan="100" class="admin-empty-cell">
-                  Không có position đang mở.
-                </td>
-              </tr>
-
-              <tr
-                v-for="(position, index) in (program.state?.position_list || []).filter(p => !onlyShowPositionToday || p.time_msc > startOfToday)"
-                :key="position.ticket" class="body-row"
-                :style="position.time_msc > startOfToday ? 'font-weight: bold' : ''">
-                <td v-if="CONFIG.MODE === 'development'">
-                  <span>
-                    <BugDevelopment @update:is-open="handleOpenTooltip" :data="position" />
-                  </span>
-                </td>
-                <td>{{ index + 1 }}</td>
-                <td>{{ position.ticket }}</td>
-                <td>{{ position.symbol || '-' }}</td>
-                <td>
-                  <VueTag :color="position.type === 0 ? 'green' : position.type === 1 ? 'red' : 'default'
-                    ">
-                    {{ position.type == 0 ? 'BUY' : position.type === 1 ? 'SELL' : `TYPE ${position.type ?? '-'}` }}
-                  </VueTag>
-                </td>
-                <td>{{ position.volume }}</td>
-                <td>
-                  {{
-                    ESTimer.timeToText(
-                      position.time_msc + (program.mt5_account?.timeCorrectionSeconds || 0) * 1000,
-                      'YYYY-MM-DD hh:mm:ss.xxx', 7)
-                  }}
-                </td>
-                <td style="text-align: center">
-                  {{ formatNumber(position.price_open) }} ➞
-                  {{ formatNumber(position.price_current) }}
-                </td>
-                <td :class="getProfitClass(position.profit)">
-                  {{ formatNumber(position.profit) }}
-                </td>
-                <td class="position-comment">{{ position.comment || '-' }}</td>
-              </tr>
-            </tbody>
-          </table>
-        </div>
-      </details>
-    </article>
+        </details>
+      </article>
+    </template>
   </section>
 </template>
 

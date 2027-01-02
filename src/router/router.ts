@@ -86,6 +86,12 @@ const Router = createRouter({
               component: () => import('../views/systems/system-setting/SystemSetting.vue'),
               meta: { title: 'Cài đặt' },
             },
+            {
+              path: 'api-url-list',
+              name: ROUTER_NAME.API_URL,
+              component: () => import('../views/systems/api-url/ApiUrlListView.vue'),
+              meta: { title: 'Server' },
+            },
           ],
         },
       ],

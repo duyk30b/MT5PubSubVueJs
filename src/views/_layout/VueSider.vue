@@ -53,6 +53,7 @@ const sidebarMenus = computed<MenuItem[]>(() => {
         label: 'Hệ thống',
         icon: 'setting',
         children: [
+          { key: 'api-url-list', label: 'Api URL', routeName: ROUTER_NAME.API_URL },
           { key: 'system_setting', label: 'Cài đặt', routeName: ROUTER_NAME.SYSTEM_SETTING },
         ],
       },
@@ -119,11 +120,7 @@ watch(
 
 <template>
   <div class="dashboard-menu-wrap" :class="{ collapsed: collapsed }">
-    <router-link
-      :to="{ name: ROUTER_NAME.HOME }"
-      class="sider-brand"
-      :class="{ collapsed: collapsed }"
-    >
+    <router-link :to="{ name: ROUTER_NAME.HOME }" class="sider-brand" :class="{ collapsed: collapsed }">
       <span class="brand-icon">
         <IconHospitalUser />
       </span>
@@ -135,12 +132,8 @@ watch(
 
     <nav class="sider-nav" aria-label="Dashboard menu">
       <div v-for="menu in sidebarMenus" :key="menu.key" class="menu-block">
-        <button
-          type="button"
-          class="menu-item"
-          :class="{ active: isRouteActive(menu), parent: !!menu.children }"
-          @click="menu.children?.length ? toggleGroup(menu.key) : navigateTo(menu.routeName)"
-        >
+        <button type="button" class="menu-item" :class="{ active: isRouteActive(menu), parent: !!menu.children }"
+          @click="menu.children?.length ? toggleGroup(menu.key) : navigateTo(menu.routeName)">
           <span class="menu-item-left">
             <span class="menu-icon">
               <IconHome v-if="menu.icon === 'home'" />
@@ -149,26 +142,13 @@ watch(
             </span>
             <span v-if="!collapsed" class="menu-label">{{ menu.label }}</span>
           </span>
-          <IconCaretDown
-            v-if="menu.children?.length && !collapsed"
-            class="submenu-caret"
-            :class="{ open: isGroupOpen(menu.key) }"
-          />
+          <IconCaretDown v-if="menu.children?.length && !collapsed" class="submenu-caret"
+            :class="{ open: isGroupOpen(menu.key) }" />
         </button>
 
-        <div
-          v-if="menu.children?.length && !collapsed"
-          class="submenu"
-          :class="{ open: isGroupOpen(menu.key) }"
-        >
-          <button
-            v-for="child in menu.children"
-            :key="child.key"
-            type="button"
-            class="submenu-item"
-            :class="{ active: isRouteActive(child) }"
-            @click="navigateTo(child.routeName)"
-          >
+        <div v-if="menu.children?.length && !collapsed" class="submenu" :class="{ open: isGroupOpen(menu.key) }">
+          <button v-for="child in menu.children" :key="child.key" type="button" class="submenu-item"
+            :class="{ active: isRouteActive(child) }" @click="navigateTo(child.routeName)">
             {{ child.label }}
           </button>
         </div>

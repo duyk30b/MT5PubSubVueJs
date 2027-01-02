@@ -10,10 +10,10 @@ import './assets/tailwind.css'
 import './assets/main.scss'
 // then import common scss
 import './common/_scss/vue-common.scss'
-import { setupContainer } from './setup/setup_container.ts'
+import { SetupContainer } from './setup/setup_container.ts'
 
 const start = async () => {
-  setupContainer()
+  SetupContainer.init()
 
   const app = createApp(App)
 

@@ -68,11 +68,17 @@ export class SocketBase {
     }
   }
 
-  static reconnect(options: { token: string }) {
+  static reconnect(options: { baseURL?: string; token?: string }) {
     if (SocketBase.socket) {
+      SocketBase.socket.removeAllListeners()
       SocketBase.socket.disconnect()
     }
-    SocketBase.token = options.token
+    if (options.baseURL) {
+      SocketBase.baseURL = options.baseURL
+    }
+    if (options.token != null) {
+      SocketBase.token = options.token
+    }
     SocketBase.connect()
   }
 }

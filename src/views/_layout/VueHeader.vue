@@ -65,6 +65,9 @@ const startLogout = async () => {
 
     <div class="topbar-right">
       <!-- <span class="route-title">{{ routeTitle }}</span> -->
+      <div>
+        <!-- <InputSelect v-model:value="mt5Copy.copyActionMode" :options="copyModeOptions" /> -->
+      </div>
       <div @click="toggleTheme()" style="cursor: pointer">
         <IconContrast :width="32" :height="32" />
       </div>
@@ -86,10 +89,8 @@ const startLogout = async () => {
     </div>
 
     <div v-if="globalStore.loading" class="progress-loader">
-      <div
-        class="progress-bar"
-        :style="{ width: `${globalStore.percent}%`, transitionDuration: `${30000 / 10000}s` }"
-      />
+      <div class="progress-bar"
+        :style="{ width: `${globalStore.percent}%`, transitionDuration: `${30000 / 10000}s` }" />
     </div>
   </div>
 </template>
